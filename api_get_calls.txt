@@ -1,0 +1,12 @@
+    api.get('/company').then(setCompany).catch(err => console.error('Fetch company error:', err));
+    api.get('/company').then(setInfo).catch(err => console.error('Fetch company error:', err));
+      api.get('/dashboard/stats'),
+      api.get('/reports/cash-flow'),
+      api.get('/personnel/stats'),
+      api.get('/inventory/stats/stock-value')
+        api.get('/reports/cash-flow').then(setCashFlowData).catch(err => console.error('Fetch cashflow error:', err));
+      api.get('/finance_reports/summary').then(setSummary).catch(err => console.error('Fetch finance summary error:', err));
+    api.get('/system/info').then(setSystemInfo).catch(err => console.error('Fetch system info error:', err));
+      const data = await api.get(`transactions?project_id=${project.id}`);
+      api.get(`/cari/${item.id}/stats`).then(setStats).catch(err => console.error('Fetch cari stats error:', err));
+            await api.get(`/e-invoices/${item.id}/status`);

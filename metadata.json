@@ -1,0 +1,5 @@
+{
+  "name": "TurkRenk Erp Sistemi",
+  "description": "TurkRenk Erp Sistemi - Profesyonel ve tam kapsamlı kurumsal kaynak planlama yazılımı. Finans, İK, Proje Yönetimi, Stok ve Ön Muhasebe modülleri içerir.",
+  "requestFramePermissions": ["camera", "microphone"]
+}

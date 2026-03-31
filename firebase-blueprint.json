@@ -1,0 +1,617 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "System user profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "username": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "user", "manager"] },
+        "status": { "type": "string", "enum": ["active", "passive"] },
+        "permissions": { "type": "string", "description": "JSON string of permissions" },
+        "last_login": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "role"]
+    },
+    "Cari": {
+      "title": "Cari",
+      "description": "Customer, Supplier or Subcontractor",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["Customer", "Supplier", "Subcontractor"] },
+        "phone": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "address": { "type": "string" },
+        "tax_office": { "type": "string" },
+        "tax_no": { "type": "string" },
+        "credit_limit": { "type": "number" },
+        "current_balance": { "type": "number" },
+        "risk_score": { "type": "integer" },
+        "segment": { "type": "string" }
+      },
+      "required": ["code", "name", "type"]
+    },
+    "Personnel": {
+      "title": "Personnel",
+      "description": "Employee information",
+      "type": "object",
+      "properties": {
+        "sicil_no": { "type": "string" },
+        "name": { "type": "string" },
+        "tc": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "department": { "type": "string" },
+        "position": { "type": "string" },
+        "entry_date": { "type": "string", "format": "date" },
+        "salary_net": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "passive"] }
+      },
+      "required": ["sicil_no", "name"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Project details",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "budget": { "type": "number" },
+        "start_date": { "type": "string", "format": "date" },
+        "end_date": { "type": "string", "format": "date" },
+        "status": { "type": "string", "enum": ["pending", "in progress", "completed"] },
+        "manager": { "type": "string" },
+        "description": { "type": "string" },
+        "cari_id": { "type": "string", "description": "Reference to Cari document ID" }
+      },
+      "required": ["code", "name"]
+    },
+    "ProjectTask": {
+      "title": "Project Task",
+      "description": "Task within a project",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "start_date": { "type": "string", "format": "date" },
+        "end_date": { "type": "string", "format": "date" },
+        "status": { "type": "string", "enum": ["pending", "in_progress", "completed"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "assigned_to": { "type": "string", "description": "Reference to Personnel document ID" },
+        "is_milestone": { "type": "boolean" },
+        "progress": { "type": "integer" }
+      },
+      "required": ["title", "status"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Sales or Purchase Invoice",
+      "type": "object",
+      "properties": {
+        "invoice_no": { "type": "string" },
+        "type": { "type": "string", "enum": ["sales", "purchase"] },
+        "cari_id": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "due_date": { "type": "string", "format": "date" },
+        "total_amount": { "type": "number" },
+        "tax_amount": { "type": "number" },
+        "grand_total": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "sent", "paid", "cancelled"] },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "inventory_id": { "type": "string" },
+              "description": { "type": "string" },
+              "quantity": { "type": "number" },
+              "unit_price": { "type": "number" },
+              "tax_rate": { "type": "number" },
+              "total_price": { "type": "number" }
+            }
+          }
+        }
+      },
+      "required": ["invoice_no", "type", "cari_id"]
+    },
+    "Inventory": {
+      "title": "Inventory",
+      "description": "Inventory items.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "unit": { "type": "string" },
+        "stock_quantity": { "type": "number" },
+        "purchase_price": { "type": "number" },
+        "sale_price": { "type": "number" },
+        "min_stock": { "type": "number" },
+        "max_stock": { "type": "number" },
+        "supplier_id": { "type": "string" }
+      },
+      "required": ["code", "name"]
+    },
+    "PurchaseOrder": {
+      "title": "Purchase Order",
+      "description": "Inventory purchase order",
+      "type": "object",
+      "properties": {
+        "po_no": { "type": "string" },
+        "supplier_id": { "type": "string" },
+        "project_id": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "total_amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "received", "cancelled"] },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "inventory_id": { "type": "string" },
+              "quantity": { "type": "number" },
+              "unit_price": { "type": "number" }
+            }
+          }
+        }
+      },
+      "required": ["po_no", "supplier_id", "status"]
+    },
+    "InventoryMovement": {
+      "title": "Inventory Movement",
+      "description": "Stock movement record",
+      "type": "object",
+      "properties": {
+        "inventory_id": { "type": "string" },
+        "type": { "type": "string", "enum": ["in", "out"] },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string" },
+        "description": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" }
+      },
+      "required": ["inventory_id", "type", "quantity", "date"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "System notification",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["info", "warning", "error", "success"] },
+        "is_read": { "type": "boolean" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "type"]
+    },
+    "CompanyInfo": {
+      "title": "Company Info",
+      "description": "Main company details",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "address": { "type": "string" },
+        "tax_office": { "type": "string" },
+        "tax_no": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "bank_name": { "type": "string" },
+        "iban": { "type": "string" }
+      }
+    },
+    "FinanceTransaction": {
+      "title": "FinanceTransaction",
+      "description": "Financial transactions (income/expense).",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["income", "expense"] },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "format": "date-time" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "project_id": { "type": "string" },
+        "cari_id": { "type": "string" },
+        "kasa_id": { "type": "string" },
+        "banka_id": { "type": "string" }
+      },
+      "required": ["type", "amount", "date"]
+    },
+    "ProjectCost": {
+      "title": "ProjectCost",
+      "description": "Costs associated with a project.",
+      "type": "object",
+      "properties": {
+        "project_id": { "type": "string" },
+        "type": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "format": "date-time" },
+        "description": { "type": "string" },
+        "cari_id": { "type": "string" }
+      },
+      "required": ["project_id", "type", "amount", "date"]
+    },
+    "ProjectMember": {
+      "title": "ProjectMember",
+      "description": "Team members of a project.",
+      "type": "object",
+      "properties": {
+        "project_id": { "type": "string" },
+        "personnel_id": { "type": "string" },
+        "role": { "type": "string" }
+      },
+      "required": ["project_id", "personnel_id"]
+    },
+    "Advance": {
+      "title": "Advance",
+      "description": "Personnel advance requests.",
+      "type": "object",
+      "properties": {
+        "personnel_id": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "format": "date" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "description": { "type": "string" },
+        "period_month": { "type": "integer" },
+        "period_year": { "type": "integer" },
+        "is_deducted": { "type": "boolean" },
+        "deduction_date": { "type": "string", "format": "date" }
+      },
+      "required": ["personnel_id", "amount", "date", "status"]
+    },
+    "Leave": {
+      "title": "Leave",
+      "description": "Personnel leave requests.",
+      "type": "object",
+      "properties": {
+        "personnel_id": { "type": "string" },
+        "type": { "type": "string" },
+        "start_date": { "type": "string", "format": "date" },
+        "end_date": { "type": "string", "format": "date" },
+        "days": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "description": { "type": "string" }
+      },
+      "required": ["personnel_id", "type", "start_date", "end_date", "days"]
+    },
+    "Payroll": {
+      "title": "Payroll",
+      "description": "Personnel payroll records.",
+      "type": "object",
+      "properties": {
+        "personnel_id": { "type": "string" },
+        "period_month": { "type": "integer" },
+        "period_year": { "type": "integer" },
+        "base_salary": { "type": "number" },
+        "bonuses": { "type": "number" },
+        "deductions": { "type": "number" },
+        "net_amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "paid"] },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["personnel_id", "period_month", "period_year", "net_amount"]
+    },
+    "Kasa": {
+      "title": "Kasa",
+      "description": "Cash box records.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "balance": { "type": "number" },
+        "description": { "type": "string" }
+      },
+      "required": ["name", "balance"]
+    },
+    "Banka": {
+      "title": "Banka",
+      "description": "Bank account records.",
+      "type": "object",
+      "properties": {
+        "bank_name": { "type": "string" },
+        "branch": { "type": "string" },
+        "account_no": { "type": "string" },
+        "iban": { "type": "string" },
+        "balance": { "type": "number" }
+      },
+      "required": ["bank_name", "iban", "balance"]
+    },
+    "CekSenet": {
+      "title": "CekSenet",
+      "description": "Check and promissory note records.",
+      "type": "object",
+      "properties": {
+        "portfolio_no": { "type": "string" },
+        "type": { "type": "string", "enum": ["cek", "senet"] },
+        "direction": { "type": "string", "enum": ["alinan", "verilen"] },
+        "amount": { "type": "number" },
+        "due_date": { "type": "string", "format": "date" },
+        "status": { "type": "string" },
+        "cari_id": { "type": "string" }
+      },
+      "required": ["portfolio_no", "type", "direction", "amount", "due_date", "status"]
+    },
+    "Reconciliation": {
+      "title": "Reconciliation",
+      "description": "Cari reconciliation records.",
+      "type": "object",
+      "properties": {
+        "cari_id": { "type": "string" },
+        "period": { "type": "string" },
+        "our_balance": { "type": "number" },
+        "their_balance": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "matched", "mismatch"] }
+      },
+      "required": ["cari_id", "period", "our_balance", "their_balance", "status"]
+    },
+    "Installment": {
+      "title": "Installment",
+      "description": "Installment sales.",
+      "type": "object",
+      "properties": {
+        "cari_id": { "type": "string" },
+        "total_amount": { "type": "number" },
+        "installment_count": { "type": "number" },
+        "remaining_amount": { "type": "number" },
+        "start_date": { "type": "string", "format": "date" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "completed"] }
+      },
+      "required": ["cari_id", "total_amount", "installment_count"]
+    },
+    "Contract": {
+      "title": "Contract",
+      "description": "Legal contracts.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "cari_id": { "type": "string" },
+        "project_id": { "type": "string" },
+        "start_date": { "type": "string", "format": "date" },
+        "end_date": { "type": "string", "format": "date" },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "expired", "terminated", "pending"] },
+        "content": { "type": "string" }
+      },
+      "required": ["title", "cari_id", "start_date"]
+    },
+    "CRMLead": {
+      "title": "CRM Lead",
+      "description": "Potential customer lead",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "company": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string" },
+        "status": { "type": "string", "enum": ["new", "contacted", "qualified", "proposal", "negotiation", "won", "lost"] },
+        "source": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "status"]
+    },
+    "CRMActivity": {
+      "title": "CRM Activity",
+      "description": "Activity related to a lead",
+      "type": "object",
+      "properties": {
+        "lead_id": { "type": "string" },
+        "type": { "type": "string", "enum": ["call", "email", "meeting", "note"] },
+        "description": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["lead_id", "type", "date"]
+    },
+    "Approval": {
+      "title": "Approval",
+      "description": "Approval requests.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "requester_id": { "type": "string" },
+        "approver_id": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "description": { "type": "string" },
+        "related_id": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "requester_id", "status"]
+    },
+    "ProductionOrder": {
+      "title": "Production Order",
+      "description": "Manufacturing order",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "product_id": { "type": "string" },
+        "quantity": { "type": "number" },
+        "start_date": { "type": "string", "format": "date" },
+        "end_date": { "type": "string", "format": "date" },
+        "status": { "type": "string", "enum": ["pending", "in_progress", "completed", "cancelled"] },
+        "cost": { "type": "number" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "product_id", "quantity", "status"]
+    },
+    "ProductionBOM": {
+      "title": "Bill of Materials",
+      "description": "Recipe for a product",
+      "type": "object",
+      "properties": {
+        "product_id": { "type": "string" },
+        "component_id": { "type": "string" },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string" }
+      },
+      "required": ["product_id", "component_id", "quantity"]
+    },
+    "WorkOrder": {
+      "title": "Work Order",
+      "description": "Specific task in production",
+      "type": "object",
+      "properties": {
+        "production_order_id": { "type": "string" },
+        "operation_name": { "type": "string" },
+        "assigned_to": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "in_progress", "completed"] },
+        "duration": { "type": "number", "description": "Duration in minutes" }
+      },
+      "required": ["production_order_id", "operation_name", "status"]
+    },
+    "DocumentArchive": {
+      "title": "Document Archive",
+      "description": "Digital document storage record",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "url": { "type": "string" },
+        "related_module": { "type": "string" },
+        "related_id": { "type": "string" },
+        "uploaded_by": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "url", "created_at"]
+    },
+    "CurrencyRate": {
+      "title": "Currency Rate",
+      "description": "Exchange rates",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "enum": ["USD", "EUR", "GBP"] },
+        "rate": { "type": "number" },
+        "date": { "type": "string", "format": "date" }
+      },
+      "required": ["code", "rate", "date"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/cari/{cariId}": {
+      "schema": "Cari",
+      "description": "Customers and suppliers"
+    },
+    "/personnel/{personnelId}": {
+      "schema": "Personnel",
+      "description": "Employees"
+    },
+    "/projects/{projectId}": {
+      "schema": "Project",
+      "description": "Projects"
+    },
+    "/project_tasks/{taskId}": {
+      "schema": "ProjectTask",
+      "description": "Project tasks"
+    },
+    "/invoices/{invoiceId}": {
+      "schema": "Invoice",
+      "description": "Invoices"
+    },
+    "/inventory/{itemId}": {
+      "schema": "Inventory",
+      "description": "Inventory items."
+    },
+    "/purchase_orders/{poId}": {
+      "schema": "PurchaseOrder",
+      "description": "Purchase orders."
+    },
+    "/inventory_movements/{movementId}": {
+      "schema": "InventoryMovement",
+      "description": "Inventory movements."
+    },
+    "/notifications/{notificationId}": {
+      "schema": "Notification",
+      "description": "System notifications"
+    },
+    "/company_info/main": {
+      "schema": "CompanyInfo",
+      "description": "Main company info"
+    },
+    "/finance_transactions/{transactionId}": {
+      "schema": "FinanceTransaction",
+      "description": "Financial records."
+    },
+    "/project_costs/{costId}": {
+      "schema": "ProjectCost",
+      "description": "Project cost records."
+    },
+    "/project_members/{memberId}": {
+      "schema": "ProjectMember",
+      "description": "Project team members."
+    },
+    "/advances/{advanceId}": {
+      "schema": "Advance",
+      "description": "Personnel advances."
+    },
+    "/leaves/{leaveId}": {
+      "schema": "Leave",
+      "description": "Personnel leaves."
+    },
+    "/payrolls/{payrollId}": {
+      "schema": "Payroll",
+      "description": "Personnel payrolls."
+    },
+    "/kasa/{kasaId}": {
+      "schema": "Kasa",
+      "description": "Cash boxes."
+    },
+    "/banka/{bankaId}": {
+      "schema": "Banka",
+      "description": "Bank accounts."
+    },
+    "/cek_senet/{cekId}": {
+      "schema": "CekSenet",
+      "description": "Checks and notes."
+    },
+    "/reconciliations/{recId}": {
+      "schema": "Reconciliation",
+      "description": "Cari reconciliations."
+    },
+    "/installments/{installmentId}": {
+      "schema": "Installment",
+      "description": "Installment sales."
+    },
+    "/contracts/{contractId}": {
+      "schema": "Contract",
+      "description": "Contracts."
+    },
+    "/crm_leads/{leadId}": {
+      "schema": "CRMLead",
+      "description": "CRM leads."
+    },
+    "/crm_activities/{activityId}": {
+      "schema": "CRMActivity",
+      "description": "CRM activities."
+    },
+    "/approvals/{approvalId}": {
+      "schema": "Approval",
+      "description": "Approval requests."
+    },
+    "/production_orders/{orderId}": {
+      "schema": "ProductionOrder",
+      "description": "Manufacturing orders"
+    },
+    "/production_bom/{bomId}": {
+      "schema": "ProductionBOM",
+      "description": "Product recipes"
+    },
+    "/work_orders/{workId}": {
+      "schema": "WorkOrder",
+      "description": "Production tasks"
+    },
+    "/document_archive/{docId}": {
+      "schema": "DocumentArchive",
+      "description": "Digital documents"
+    },
+    "/currency_rates/{rateId}": {
+      "schema": "CurrencyRate",
+      "description": "Exchange rates"
+    }
+  }
+}

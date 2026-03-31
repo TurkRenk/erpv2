@@ -1,0 +1,261 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Fields: uid, username, role, status, permissions, last_login
+    //
+    // Collection: cari
+    // Fields: code, name, type, phone, email, address, tax_office, tax_no, credit_limit, current_balance, risk_score, segment
+    //
+    // Collection: personnel
+    // Fields: sicil_no, name, tc, phone, email, department, position, entry_date, salary_net, status
+    //
+    // Collection: projects
+    // Fields: code, name, budget, start_date, end_date, status, manager, description, cari_id
+    //
+    // Collection: notifications
+    // Fields: title, message, type, is_read, created_at
+    //
+    // Collection: company_info
+    // Fields: name, address, tax_office, tax_no, phone, email, bank_name, iban
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "eyyuperdemir@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidDate(dateStr) {
+      return dateStr is string && dateStr.matches("^\\d{4}-\\d{2}-\\d{2}$");
+    }
+
+    function isValidDateTime(dateTimeStr) {
+      return dateTimeStr is string && dateTimeStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data) {
+      return hasOnlyAllowedFields(['uid', 'username', 'role', 'status', 'permissions', 'last_login']) &&
+             data.uid is string && data.username is string &&
+             data.role in ['admin', 'user', 'manager'] &&
+             (data.status == null || data.status in ['active', 'passive']);
+    }
+
+    function isValidCari(data) {
+      return hasRequiredFields(['code', 'name', 'type']) &&
+             data.code is string && data.name is string &&
+             data.type in ['Customer', 'Supplier', 'Subcontractor'] &&
+             (data.email == null || isValidEmail(data.email));
+    }
+
+    function isValidProject(data) {
+      return hasRequiredFields(['code', 'name']) &&
+             data.code is string && data.name is string &&
+             (data.status == null || data.status in ['pending', 'in progress', 'completed']);
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isAuthenticated() && isValidUser(request.resource.data) && (isOwner(userId) || isAdmin());
+      allow update: if isAuthenticated() && isValidUser(request.resource.data) && (isOwner(userId) || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    match /cari/{cariId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAdmin() && isValidCari(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /personnel/{personnelId} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /projects/{projectId} {
+      allow read: if isAuthenticated();
+      allow create, update: if (isAdmin() || (isAuthenticated() && request.resource.data.manager == request.auth.uid)) && isValidProject(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /project_tasks/{taskId} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isAuthenticated();
+    }
+
+    match /finance_transactions/{transactionId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /project_costs/{costId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /project_members/{memberId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /advances/{advanceId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /leaves/{leaveId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /payrolls/{payrollId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /invoices/{invoiceId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /inventory/{itemId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /purchase_orders/{poId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /inventory_movements/{movementId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /kasa/{kasaId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /banka/{bankaId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /cek_senet/{cekId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /reconciliations/{recId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /installments/{installmentId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /contracts/{contractId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /crm_leads/{leadId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    match /crm_activities/{activityId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    match /approvals/{approvalId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /production_orders/{orderId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /production_bom/{bomId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /work_orders/{workId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    match /document_archive/{docId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update, delete: if isAdmin();
+    }
+
+    match /currency_rates/{rateId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && hasOnlyAllowedFields(['is_read']) && request.resource.data.is_read is bool;
+      allow delete: if isAdmin();
+    }
+
+    match /company_info/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
